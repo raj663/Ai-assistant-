@@ -39,11 +39,12 @@ jobs:
 
       - name: Compile sketch
         run: |
-          mkdir -p build
+          mkdir -p build sketch_tmp
+          cp ./*.ino ./*.h sketch_tmp/
           arduino-cli compile \
             --fqbn esp32:esp32:esp32:FlashSize=4M,PartitionScheme=default \
             --output-dir build \
-            .
+            sketch_tmp/Jarvis.ino
 
       - name: Merge into factory.bin (0x0)
         run: |
@@ -63,3 +64,4 @@ jobs:
         with:
           name: esp32-factory-bin
           path: build/factory.bin
+          
