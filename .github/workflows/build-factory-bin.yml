@@ -39,20 +39,20 @@ jobs:
 
       - name: Compile sketch
         run: |
-          mkdir -p build sketch_tmp
-          cp ./*.ino ./*.h sketch_tmp/
+          mkdir -p build/Jarvis build/out
+          cp ./*.ino ./*.h build/Jarvis/
           arduino-cli compile \
             --fqbn esp32:esp32:esp32:FlashSize=4M,PartitionScheme=default \
-            --output-dir build \
-            sketch_tmp/Jarvis.ino
+            --output-dir build/out \
+            build/Jarvis/Jarvis.ino
 
       - name: Merge into factory.bin (0x0)
         run: |
-          BOOT_BIN=$(find build -name "*.bootloader.bin" | head -n 1)
-          PART_BIN=$(find build -name "*.partitions.bin" | head -n 1)
-          APP_BIN=$(find build -name "*.ino.bin" | head -n 1)
+          BOOT_BIN=$(find build/out -name "*.bootloader.bin" | head -n 1)
+          PART_BIN=$(find build/out -name "*.partitions.bin" | head -n 1)
+          APP_BIN=$(find build/out -name "*.ino.bin" | head -n 1)
           BOOT_APP0=$(find "$HOME/.arduino15/packages/esp32/hardware/esp32" -name "boot_app0.bin" | head -n 1)
-          python -m esptool --chip esp32 merge_bin -o build/factory.bin \
+          python -m esptool --chip esp32 merge_bin -o build/out/factory.bin \
             --flash_mode dio --flash_freq 40m --flash_size 4MB \
             0x1000 "$BOOT_BIN" \
             0x8000 "$PART_BIN" \
@@ -63,5 +63,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: esp32-factory-bin
-          path: build/factory.bin
-          
+          path: build/out/factory.bin
