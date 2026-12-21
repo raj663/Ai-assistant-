@@ -19,9 +19,15 @@ jobs:
       - run: pip install esptool
 
       - name: Install Arduino CLI
-        uses: arduino/setup-arduino-cli@v1
-        with:
-          version: "latest"
+        shell: bash
+        run: |
+          set -e
+          VER="1.1.1"
+          curl -fsSL "https://github.com/arduino/arduino-cli/releases/download/v${VER}/arduino-cli_${VER}_Linux_64bit.tar.gz" -o /tmp/acli.tar.gz
+          mkdir -p /tmp/acli
+          tar -xzf /tmp/acli.tar.gz -C /tmp/acli
+          sudo mv /tmp/acli/arduino-cli /usr/local/bin/arduino-cli
+          arduino-cli version
 
       - name: Install ESP32 core & libraries
         run: |
